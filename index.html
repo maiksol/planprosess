@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plankalender Arbeidsavdelingen 2026</title>
+  <style>
+    :root {
+      --bn: #c0392b;
+      --bn-light: #fadbd8;
+      --rapport: #2980b9;
+      --rapport-light: #d6eaf8;
+      --prop: #27ae60;
+      --prop-light: #d5f5e3;
+      --oks: #f39c12;
+      --oks-light: #fdebd0;
+      --mdbrev: #8e44ad;
+      --mdbrev-light: #e8daef;
+      --sats: #16a085;
+      --sats-light: #d1f2eb;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --muted: #7f8c8d;
+      --border: #dde1e7;
+      --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+      color: white;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.4rem; font-weight: 700; }
+    header p { font-size: 0.85rem; opacity: 0.7; margin-top: 4px; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 16px 32px 0;
+      background: white;
+      border-bottom: 2px solid var(--border);
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border: none;
+      background: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      color: #2c3e50;
+      border-bottom-color: #2c3e50;
+    }
+    .tab-btn:hover { color: #2c3e50; }
+
+    .view { display: none; padding: 24px 32px; }
+    .view.active { display: block; }
+
+    /* LEGEND */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .legend-item.inactive { opacity: 0.4; }
+    .legend-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* TIMELINE VIEW */
+    .month-section { margin-bottom: 24px; }
+    .month-header {
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+      background: #2c3e50;
+      padding: 8px 16px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .month-header .badge {
+      background: rgba(255,255,255,0.2);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .events-list {
+      background: white;
+      border-radius: 0 0 8px 8px;
+      border: 1px solid var(--border);
+      border-top: none;
+      overflow: hidden;
+    }
+    .event-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .event-item:last-child { border-bottom: none; }
+    .event-item:hover { background: #f8f9fa; }
+    .event-item.hidden { display: none; }
+    .event-date {
+      min-width: 90px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .event-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .event-content { flex: 1; }
+    .event-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .event-detail {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .event-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+
+    /* YEAR WHEEL */
+    #wheel-layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    #wheel-svg-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      flex-shrink: 0;
+    }
+    #wheel-svg { width: 100%; height: auto; cursor: default; }
+    #wheel-svg .month-slice { cursor: pointer; }
+    #wheel-svg .month-slice:hover .slice-bg { filter: brightness(0.92); }
+
+    #wheel-detail {
+      flex: 1;
+      min-width: 260px;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    #wheel-detail-header {
+      padding: 14px 18px;
+      background: #2c3e50;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    #wheel-detail-body {
+      padding: 16px 18px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+    .wheel-detail-empty {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 24px 0;
+    }
+    .wheel-ev {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 6px;
+      transition: opacity 0.2s, background 0.2s, border-left 0.2s;
+    }
+    .wheel-ev:last-child { border-bottom: none; margin-bottom: 0; }
+    .wheel-ev.dimmed { opacity: 0.2; }
+    .wheel-ev.highlighted {
+      border-bottom: 1px solid transparent;
+      border-left: 3px solid var(--highlight-color, #2c3e50);
+      padding-left: 10px;
+      background: var(--highlight-bg, #f8f9fa);
+    }
+    .wheel-ev-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .wheel-ev-title { font-size: 0.85rem; font-weight: 600; line-height: 1.4; }
+    .wheel-ev-date { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .wheel-ev-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-top: 4px;
+    }
+    #wheel-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* PROCESS VIEW */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .process-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .process-card-header {
+      padding: 14px 18px;
+      color: white;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .process-card-body { padding: 16px 18px; }
+    .process-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    .process-item:last-child { margin-bottom: 0; }
+    .process-date {
+      min-width: 95px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .process-desc { line-height: 1.5; }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .filter-chip.active { border-color: currentColor; }
+
+    @media (max-width: 600px) {
+      header, .nav-tabs, .view { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📅 Plankalender Arbeidsavdelingen 2026</h1>
+    <p>Seksjon for arbeid og helse · Oversikt over plan- og budsjettprosesser</p>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('timeline')">Tidslinje</button>
+  <button class="tab-btn" onclick="showTab('wheel')">Årshjul</button>
+  <button class="tab-btn" onclick="showTab('prosesser')">Prosessoversikt</button>
+</div>
+
+<!-- TIMELINE VIEW -->
+<div id="timeline" class="view active">
+  <div class="legend" id="legend"></div>
+  <div id="timeline-content"></div>
+</div>
+
+<!-- YEAR WHEEL VIEW -->
+<div id="wheel" class="view">
+  <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Klikk på en månedsseksjon for å se aktivitetene for den måneden.</p>
+  <div id="wheel-layout">
+    <div id="wheel-svg-wrap">
+      <svg id="wheel-svg" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="wheel-legend"></div>
+    </div>
+    <div id="wheel-detail">
+      <div id="wheel-detail-header">Velg en måned</div>
+      <div id="wheel-detail-body">
+        <div class="wheel-detail-empty">👆 Klikk på en måned i årshjulet for å se frister og aktiviteter</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESS VIEW -->
+<div id="prosesser" class="view">
+  <div class="process-grid" id="process-grid"></div>
+</div>
+
+<script>
+const CATS = {
+  bn:     { label: 'BN-prosessen',          color: '#c0392b', light: '#fadbd8', icon: '📊' },
+  rapport:{ label: 'Virksomhetsrapportering',color: '#2980b9', light: '#d6eaf8', icon: '📋' },
+  prop:   { label: 'Prop. 1 S / Tildelingsbrev', color: '#27ae60', light: '#d5f5e3', icon: '📝' },
+  oks:    { label: 'Økonomi',               color: '#f39c12', light: '#fdebd0', icon: '💰' },
+  mdbrev: { label: 'MD-brev / Styringsdok.', color: '#8e44ad', light: '#e8daef', icon: '📬' },
+  sats:   { label: 'Satsningsforslag 2028', color: '#16a085', light: '#d1f2eb', icon: '🚀' },
+};
+
+const MONTHS = ['Januar','Februar','Mars','April','Mai','Juni','Juli','August','September','Oktober','November','Desember'];
+
+const events = [
+  // APRIL
+  { month: 4, day: '17. april', title: 'Frist: Innspill til rammefordeling arbeidsmarkedstiltak 2027', detail: 'Innspill fra avdelingen til fordeling av tiltaksmidler (bevilgning og tilsagnsfullmakter). Ansvar: Seksjon for arbeidsmarkedstiltak.', cat: 'oks' },
+  { month: 4, day: 'Medio april', title: 'ØSA oppstartsmøte rapportering T1 og T2 2026', detail: 'Bestilling for samlet T1-rapportering sendes til seksjonene (internrapport, ekstern virksomhetsrapport). Ansvar: Styringsseksjonen.', cat: 'rapport' },
+
+  // MAI
+  { month: 5, day: '5. mai', title: 'Frist til ØSA: Internrapport T1 (mål, gevinst, risiko)', detail: 'Internrapporten og rapportering av risiko. Sak til ledermøtet i avdelingen.', cat: 'rapport' },
+  { month: 5, day: '5. mai', title: 'Ledermøte: Oppstart BN1-innspill 2027', detail: 'Oppstart av arbeidet med avdelingens innspill til BN1 2027.', cat: 'bn' },
+  { month: 5, day: '5. mai', title: 'Frist til ØSA: Økonomi T1', detail: 'Økonomirapportering for T1.', cat: 'oks' },
+  { month: 5, day: '19. mai', title: 'Ledermøte: BN0 og BN1 – oppfølging', detail: 'Oppfølging av BN0 og BN1-arbeidet som forberedelse til strategisamlingen.', cat: 'bn' },
+  { month: 5, day: '~20. mai', title: 'Foreløpig frist: Innspill til BN4 2026', detail: 'Avdelingens innspill til BN4 2026. Styringsseksjonen tar kontakt med seksjonene når evt. bestilling kommer fra ØSA. Sak til ledermøtet primo mai.', cat: 'bn' },
+  { month: 5, day: '19. mai', title: 'Frist til ØSA: Ekstern virksomhetsrapport til dep (T1)', detail: 'Samt særskilt rapportering.', cat: 'rapport' },
+  { month: 5, day: '19. mai', title: 'Ledermøte: Virksomhetsrapporten til dep (T1) + Økonomi T2', detail: '', cat: 'rapport' },
+  { month: 5, day: 'Medio mai', title: 'Frist: Virksomhetsrapporter fra fylkene til avdelingen (T1)', detail: '', cat: 'rapport' },
+  { month: 5, day: 'Ultimo mai', title: 'Tentativ frist: Tekstlige innspill til Prop. 1 S 2027', detail: 'Styringsseksjonen kopler på fagdirektørene.', cat: 'prop' },
+  { month: 5, day: 'Ultimo mai', title: 'Strategisamling for d-møtet', detail: 'Oppfølging av virksomhetsstrategien. Satt av tid på ledermøtet 19.05 som forberedelse.', cat: 'bn' },
+  { month: 5, day: 'Ultimo mai', title: 'Porteføljestyremøte', detail: 'Agenda kommer.', cat: 'oks' },
+
+  // JUNI
+  { month: 6, day: '2. juni', title: 'Ledermøte: BN0 2027', detail: 'Satt av tid til BN0 2027 på ledermøtet.', cat: 'bn' },
+  { month: 6, day: '10. juni', title: 'D-møte: Behandling av BN4 2026', detail: '', cat: 'bn' },
+  { month: 6, day: '17. juni', title: 'D-møte: Behandling av BN0 2027', detail: 'BN0: Konsekvensjustert budsjett for 2027. Trolig oppfølging av strategisamlingen.', cat: 'bn' },
+  { month: 6, day: '22. juni', title: 'Etatsstyringsmøte T1: AID/BFD', detail: 'Møte mellom ledelsen i dep og direktoratet på bakgrunn av ekstern virksomhetsrapport for T1 2026.', cat: 'rapport' },
+  { month: 6, day: '23. juni', title: 'Ledermøte: Gjennomgang av ØSAs bestilling til BN1 2027', detail: '', cat: 'bn' },
+  { month: 6, day: 'Medio juni', title: 'Tentativ frist: Første innspill til tilleggsbevilgninger og omgrupperinger', detail: 'Gjelder 2026-budsjettet, arbeidsmarkedstiltak. Ansvar: Seksjon for arbeidsmarkedstiltak.', cat: 'oks' },
+  { month: 6, day: 'Ultimo juni', title: 'Bestilling fra ØSA til BN1 2027', detail: 'Herunder gevinstbestillingen for 2027.', cat: 'bn' },
+  { month: 6, day: 'Juni/oktober', title: 'Oppfølgingsmøter med Sonja (etter T1 og T2)', detail: 'Møter mellom ledelsen i seksjonene og Sonja etter rapporteringsperiodene.', cat: 'rapport' },
+
+  // JULI
+  { month: 7, day: 'Primo juli', title: 'Direktoratet mottar supplerende tildelingsbrev (2. halvår 2026)', detail: 'Fra departementet.', cat: 'mdbrev' },
+  { month: 7, day: 'Primo juli', title: 'Tillegg til MD-brev 2026 sendes fra Eve til Sonja', detail: 'På bakgrunn av BN4 2026 og supplerende tildelingsbrev.', cat: 'mdbrev' },
+  { month: 7, day: 'Primo juli', title: 'Avdelingen sender tillegg til MD-brev 2026 til fylkene', detail: 'Omfang avhenger av evt. endringer i RNB. Ansvar: Styringsseksjonen.', cat: 'mdbrev' },
+
+  // AUGUST
+  { month: 8, day: '18. august', title: 'Ledermøte: Oppfølging BN1 2027', detail: '', cat: 'bn' },
+  { month: 8, day: 'Medio august', title: 'Oppstartsmøte: Korrekturrunde Prop. 1 S 2027', detail: 'Styringsseksjonen deltar og kopler på fagdirektørene.', cat: 'prop' },
+  { month: 8, day: 'Ultimo august', title: 'Frist til ØSA: Tekstlige innspill Prop. 1 S 2027', detail: '', cat: 'prop' },
+
+  // SEPTEMBER
+  { month: 9, day: 'Primo september', title: 'Frist til ØSA: Internrapport T2 (mål, gevinst, risiko)', detail: '', cat: 'rapport' },
+  { month: 9, day: 'Primo september', title: 'Møte med AID om tidsplan tildelingsbrev 2027', detail: 'Primært ØSAs møte med dep. Styringsseksjonen deltar ved behov.', cat: 'prop' },
+  { month: 9, day: '8. september', title: 'Ledermøte: Internrapport T2 + Risiko', detail: '', cat: 'rapport' },
+  { month: 9, day: '15. september', title: 'Ledermøte: Virksomhetsrapport dep T2 + Gevinstbestilling', detail: '', cat: 'rapport' },
+  { month: 9, day: '18. september', title: 'Frist til ØSA: Innspill til BN1 2027 fra avdelingene', detail: 'Viktige saker: budsjettinnspill, operative mål, gevinster for 2027. Innspillene behandles i ledermøtet 15.09.', cat: 'bn' },
+  { month: 9, day: '18. september', title: 'Frist til ØSA: Gevinstbestillingen T2', detail: '', cat: 'rapport' },
+  { month: 9, day: '18. september', title: 'Frist til ØSA: Ekstern virksomhetsrapport T2 til dep', detail: 'Samt særskilt rapportering.', cat: 'rapport' },
+  { month: 9, day: '22. september', title: 'Ledermøte: Økonomi T2', detail: '', cat: 'oks' },
+  { month: 9, day: 'Medio september', title: 'Frist til ØSA: Økonomi T2', detail: '', cat: 'oks' },
+  { month: 9, day: 'Ultimo september', title: 'Frist til ØSA: Økonomi T2 (endelig)', detail: '', cat: 'oks' },
+
+  // OKTOBER
+  { month: 10, day: 'Medio oktober', title: 'Dep oversender utkast til styringsinformasjon – Tildelingsbrev 2027', detail: 'Grunnlag for fagmøter mellom dep og direktorat.', cat: 'prop' },
+  { month: 10, day: '15. okt – 6. nov', title: 'Fagmøter med AID om Tildelingsbrev 2027', detail: 'Styringsseksjonen og fagdirektørene deltar.', cat: 'prop' },
+  { month: 10, day: 'Medio/ultimo oktober', title: 'Behandling av store satsningsforslag 2028 i d-møtet', detail: 'Dato ikke satt. Antas månedsskiftet oktober–november.', cat: 'sats' },
+  { month: 10, day: 'Medio/ultimo oktober', title: 'Ledermøte: Forslag til store satsninger 2028', detail: 'Ledelsens prioriteringer sees i sammenheng med BN0 og BN1-innspill.', cat: 'sats' },
+  { month: 10, day: 'Andre halvdel oktober', title: 'Utarbeide plangrunnlag 2027 og foreløpig fordeling av tiltak', detail: 'Samarbeid mellom Styringsseksjonen og fagdirektørene. Ansvar fordeling: Seksjon for arbeidsmarkedstiltak.', cat: 'mdbrev' },
+
+  // NOVEMBER
+  { month: 11, day: '3. november', title: 'Ledermøte: Plangrunnlag 2027 + foreløpig fordeling arbeidsmarkedstiltak', detail: '', cat: 'mdbrev' },
+  { month: 11, day: '6. november', title: 'Frist til dep: Konsekvensjusteringer 2028', detail: '', cat: 'sats' },
+  { month: 11, day: '9. november', title: 'Etatsstyringsmøte T2: AID/BFD', detail: 'På bakgrunn av ekstern virksomhetsrapport for T2 2026.', cat: 'rapport' },
+  { month: 11, day: '10. november', title: 'Ledermøte: BN2 2027', detail: '', cat: 'bn' },
+  { month: 11, day: '13. november', title: 'Frist til dep: Satsingsforslag og innsparingstiltak 2028', detail: '', cat: 'sats' },
+  { month: 11, day: '17. november', title: 'Ledermøte: BN2 2027', detail: '', cat: 'bn' },
+  { month: 11, day: '18. november', title: 'D-møte: Prioriteringsdiskusjon BN2 2027', detail: 'Prioriteringsdiskusjon knyttet til 2027-fordeling.', cat: 'bn' },
+  { month: 11, day: 'Ev. 24. november', title: 'Ledermøte: BN2 2027 (evt.)', detail: '', cat: 'bn' },
+  { month: 11, day: 'Primo november', title: 'Styringsseksjonen avgir tilbakemelding fra fagmøter – Tildelingsbrev', detail: 'Sak til ledermøtet i avdelingen.', cat: 'prop' },
+  { month: 11, day: 'Medio november', title: 'AID oversender utkast til Tildelingsbrev 2027 inkl. vedlegg', detail: 'Styringsseksjonen og fagdirektørene gjennomgår og avgir skriftlige tilbakemeldinger.', cat: 'prop' },
+  { month: 11, day: '18. september', title: 'Frist: Andre innspill til tilleggsbevilgninger og omgrupperinger', detail: 'Gjelder 2026-budsjettet, runde 2. Ansvar: Seksjon for arbeidsmarkedstiltak.', cat: 'oks' },
+
+  // DESEMBER
+  { month: 12, day: '1. desember', title: 'Ledermøte: Utkast foreløpig MD-brev til fylkene (ekskl. driftsbudsjett)', detail: '', cat: 'mdbrev' },
+  { month: 12, day: '2. desember', title: 'D-møte: BN2 2027 behandles', detail: 'Plan- og budsjettnotat nr. 2 (BN2 2027) – mål, budsjett og gevinster.', cat: 'bn' },
+  { month: 12, day: '4. desember', title: 'Ekstraordinært ledermøte: Driftsbudsjett til fylkene 2027', detail: 'Forutsetning for å sende utkast til MD-brev og driftsbudsjett før direktørforum Losby.', cat: 'mdbrev' },
+  { month: 12, day: '10.–11. desember', title: 'Direktørforum Losby: Gjennomgang MD-brev og driftsbudsjett', detail: '', cat: 'mdbrev' },
+  { month: 12, day: '15. desember', title: 'Foreløpig MD-brev fra Eve til Sonja', detail: 'På bakgrunn av BN2 2027. Grunnlag for foreløpig MD-brev til fylkene.', cat: 'mdbrev' },
+  { month: 12, day: '17. desember', title: 'Utsendelse av MD-brev til fylkene', detail: 'Foreløpig mål- og disponeringsbrev for 2027.', cat: 'mdbrev' },
+];
+
+// ---- ACTIVE FILTERS ----
+const activeFilters = new Set(Object.keys(CATS));
+
+// ---- BUILD LEGEND ----
+function buildLegend(containerId) {
+  const c = document.getElementById(containerId);
+  Object.entries(CATS).forEach(([key, cat]) => {
+    const div = document.createElement('div');
+    div.className = 'legend-item';
+    div.style.background = cat.light;
+    div.style.color = cat.color;
+    div.innerHTML = `<span class="legend-dot" style="background:${cat.color}"></span>${cat.icon} ${cat.label}`;
+    div.dataset.cat = key;
+    div.addEventListener('click', () => toggleFilter(key));
+    c.appendChild(div);
+  });
+}
+
+function toggleFilter(key) {
+  if (activeFilters.has(key)) {
+    activeFilters.delete(key);
+  } else {
+    activeFilters.add(key);
+  }
+  // update legend items
+  document.querySelectorAll('.legend-item').forEach(el => {
+    el.classList.toggle('inactive', !activeFilters.has(el.dataset.cat));
+  });
+  // update event items
+  document.querySelectorAll('.event-item[data-cat]').forEach(el => {
+    el.classList.toggle('hidden', !activeFilters.has(el.dataset.cat));
+  });
+  // hide empty month sections
+  document.querySelectorAll('.month-section').forEach(sec => {
+    const visible = [...sec.querySelectorAll('.event-item')].some(e => !e.classList.contains('hidden'));
+    sec.style.display = visible ? '' : 'none';
+  });
+}
+
+// ---- BUILD TIMELINE ----
+function buildTimeline() {
+  buildLegend('legend');
+  const container = document.getElementById('timeline-content');
+  const byMonth = {};
+  events.forEach(e => {
+    if (!byMonth[e.month]) byMonth[e.month] = [];
+    byMonth[e.month].push(e);
+  });
+  // Start from April (month 4) since document starts there
+  [4,5,6,7,8,9,10,11,12].forEach(m => {
+    if (!byMonth[m]) return;
+    const sec = document.createElement('div');
+    sec.className = 'month-section';
+    const cat = CATS;
+    sec.innerHTML = `<div class="month-header">
+      ${MONTHS[m-1]} 2026
+      <span class="badge">${byMonth[m].length} aktiviteter</span>
+    </div>
+    <div class="events-list"></div>`;
+    const list = sec.querySelector('.events-list');
+    byMonth[m].forEach(ev => {
+      const item = document.createElement('div');
+      item.className = 'event-item';
+      item.dataset.cat = ev.cat;
+      const c = CATS[ev.cat];
+      item.innerHTML = `
+        <span class="event-date">${ev.day}</span>
+        <span class="event-dot" style="background:${c.color}"></span>
+        <div class="event-content">
+          <div class="event-title">${ev.title}</div>
+          ${ev.detail ? `<div class="event-detail">${ev.detail}</div>` : ''}
+          <span class="event-tag" style="background:${c.light};color:${c.color}">${c.icon} ${c.label}</span>
+        </div>`;
+      list.appendChild(item);
+    });
+    container.appendChild(sec);
+  });
+}
+
+// ---- BUILD YEAR WHEEL ----
+function buildWheel() {
+  const svg = document.getElementById('wheel-svg');
+  svg.innerHTML = '';
+  const cx = 260, cy = 260;
+  const rCenter = 55;      // inner white circle
+  const rMonthBand = 85;   // end of month-name band
+  const rOuter = 245;      // outer edge of rings
+  const n = 12;
+  const startAngle = -Math.PI / 2;
+  const sliceAngle = (2 * Math.PI) / n;
+  const catKeys = Object.keys(CATS);
+  const ringW = (rOuter - rMonthBand) / catKeys.length;
+
+  // Build month event lookup
+  const monthData = {};
+  for (let m = 1; m <= 12; m++) {
+    monthData[m] = {};
+    catKeys.forEach(k => monthData[m][k] = []);
+  }
+  events.forEach(e => monthData[e.month][e.cat].push(e));
+
+  // Background
+  const bg = svgEl('circle', { cx, cy, r: rOuter + 14, fill: '#edf0f4' });
+  svg.appendChild(bg);
+
+  MONTHS.forEach((month, i) => {
+    const m = i + 1;
+    const a1 = startAngle + i * sliceAngle;
+    const a2 = startAngle + (i + 1) * sliceAngle;
+    const midA = (a1 + a2) / 2;
+    const hasAny = catKeys.some(k => monthData[m][k].length > 0);
+
+    const g = svgEl('g');
+    g.dataset.month = m;
+
+    // Month name band arc (light, always visible)
+    const bandPath = arcPath(cx, cy, rCenter + 2, rMonthBand - 2, a1 + 0.02, a2 - 0.02);
+    const band = svgEl('path', {
+      d: bandPath,
+      fill: hasAny ? '#dce3ec' : '#edf0f4',
+      stroke: 'white', 'stroke-width': '1.5',
+      style: hasAny ? 'cursor:pointer' : ''
+    });
+    g.appendChild(band);
+
+    // Category ring paths
+    catKeys.forEach((key, ri) => {
+      const r1 = rMonthBand + ri * ringW + 1;
+      const r2 = rMonthBand + (ri + 1) * ringW - 1;
+      const evs = monthData[m][key];
+      const active = evs.length > 0;
+      const el = svgEl('path', {
+        d: arcPath(cx, cy, r1, r2, a1 + 0.015, a2 - 0.015),
+        fill: active ? CATS[key].color : '#e0e5ec',
+        opacity: active ? '1' : '0.4',
+        stroke: 'white', 'stroke-width': '1.5',
+        style: active ? 'cursor:pointer' : ''
+      });
+      el.dataset.cat = key;
+      if (active) {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          highlightRing(el, m, key);
+        });
+        el.addEventListener('mouseenter', () => {
+          if (!el.classList.contains('ring-active')) {
+            el.setAttribute('stroke', CATS[key].color);
+            el.setAttribute('stroke-width', '3');
+          }
+        });
+        el.addEventListener('mouseleave', () => {
+          if (!el.classList.contains('ring-active')) {
+            el.setAttribute('stroke', 'white');
+            el.setAttribute('stroke-width', '1.5');
+          }
+        });
+      }
+      g.appendChild(el);
+    });
+
+    // Month label — placed in the middle of the month band, rotated radially
+    const labelR = (rCenter + rMonthBand) / 2;
+    const lx = cx + labelR * Math.cos(midA);
+    const ly = cy + labelR * Math.sin(midA);
+    const rotDeg = (midA * 180 / Math.PI) + 90;
+    const label = svgEl('text', {
+      x: lx, y: ly,
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle',
+      transform: `rotate(${rotDeg},${lx},${ly})`,
+      'font-size': '9',
+      'font-weight': hasAny ? '700' : '400',
+      fill: hasAny ? '#2c3e50' : '#999',
+      'pointer-events': 'none'
+    });
+    label.textContent = month.substring(0, 3).toUpperCase();
+    g.appendChild(label);
+
+    // Divider line
+    const dx = cx + rOuter * Math.cos(a1);
+    const dy = cy + rOuter * Math.sin(a1);
+    const divLine = svgEl('line', {
+      x1: cx, y1: cy, x2: dx, y2: dy,
+      stroke: 'white', 'stroke-width': '2', 'pointer-events': 'none'
+    });
+    g.appendChild(divLine);
+
+    // Group click (whole slice → show all events, no category filter)
+    if (hasAny) {
+      g.style.cursor = 'pointer';
+      g.addEventListener('click', () => showMonthDetail(m, null));
+    }
+
+    svg.appendChild(g);
+  });
+
+  // Center white circle
+  svg.appendChild(svgEl('circle', { cx, cy, r: rCenter, fill: 'white', stroke: '#dde1e7', 'stroke-width': '2' }));
+  const ct1 = svgEl('text', { x: cx, y: cy - 7, 'text-anchor': 'middle', 'font-size': '15', 'font-weight': '700', fill: '#2c3e50', 'pointer-events': 'none' });
+  ct1.textContent = '2026';
+  svg.appendChild(ct1);
+  const ct2 = svgEl('text', { x: cx, y: cy + 9, 'text-anchor': 'middle', 'font-size': '7.5', fill: '#7f8c8d', 'pointer-events': 'none' });
+  ct2.textContent = 'Klikk en sektor';
+  svg.appendChild(ct2);
+
+  // Legend
+  const wl = document.getElementById('wheel-legend');
+  wl.innerHTML = '<div style="font-size:0.75rem;color:var(--muted);width:100%;margin-bottom:6px;font-weight:600;">Fargering fra sentrum ut:</div>';
+  catKeys.forEach((key, i) => {
+    const cat = CATS[key];
+    const span = document.createElement('span');
+    span.style.cssText = `display:flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:600;color:${cat.color};background:${cat.light};padding:3px 9px;border-radius:10px;`;
+    span.innerHTML = `<span style="min-width:15px;text-align:center;font-size:0.65rem;background:${cat.color};color:white;border-radius:50%;padding:1px 4px;">${i+1}</span>${cat.icon} ${cat.label}`;
+    wl.appendChild(span);
+  });
+}
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.entries(attrs).forEach(([k, v]) => {
+    if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v);
+  });
+  return el;
+}
+
+function arcPath(cx, cy, r1, r2, a1, a2) {
+  const cos1 = Math.cos(a1), sin1 = Math.sin(a1);
+  const cos2 = Math.cos(a2), sin2 = Math.sin(a2);
+  const large = (a2 - a1) > Math.PI ? 1 : 0;
+  return [
+    `M ${cx + r1*cos1} ${cy + r1*sin1}`,
+    `L ${cx + r2*cos1} ${cy + r2*sin1}`,
+    `A ${r2} ${r2} 0 ${large} 1 ${cx + r2*cos2} ${cy + r2*sin2}`,
+    `L ${cx + r1*cos2} ${cy + r1*sin2}`,
+    `A ${r1} ${r1} 0 ${large} 0 ${cx + r1*cos1} ${cy + r1*sin1} Z`
+  ].join(' ');
+}
+
+function highlightRing(ringEl, m, catKey) {
+  document.querySelectorAll('#wheel-svg path.ring-active').forEach(p => {
+    p.classList.remove('ring-active');
+    p.setAttribute('stroke', 'white');
+    p.setAttribute('stroke-width', '1.5');
+  });
+  ringEl.classList.add('ring-active');
+  ringEl.setAttribute('stroke', CATS[catKey].color);
+  ringEl.setAttribute('stroke-width', '4');
+  showMonthDetail(m, catKey);
+}
+
+function showMonthDetail(m, highlightCat) {
+  const header = document.getElementById('wheel-detail-header');
+  const body = document.getElementById('wheel-detail-body');
+  const monthEvs = events.filter(e => e.month === m);
+
+  if (!highlightCat) {
+    document.querySelectorAll('#wheel-svg path.ring-active').forEach(p => {
+      p.classList.remove('ring-active');
+      p.setAttribute('stroke', 'white');
+      p.setAttribute('stroke-width', '1.5');
+    });
+  }
+
+  const cat = highlightCat ? CATS[highlightCat] : null;
+  const displayEvs = highlightCat ? monthEvs.filter(e => e.cat === highlightCat) : monthEvs;
+  header.style.background = cat ? cat.color : '#2c3e50';
+  header.innerHTML = `${MONTHS[m-1]} 2026
+    <span style="font-size:0.8rem;font-weight:400;opacity:0.85;margin-left:6px;">
+      ${cat ? `${cat.icon} ${cat.label} · ` : ''}${displayEvs.length} aktivitet${displayEvs.length !== 1 ? 'er' : ''}
+    </span>`;
+
+  if (monthEvs.length === 0) {
+    body.innerHTML = '<div class="wheel-detail-empty">Ingen registrerte aktiviteter.</div>';
+    return;
+  }
+
+  body.innerHTML = monthEvs.map(ev => {
+    const c = CATS[ev.cat];
+    const isHL = highlightCat && ev.cat === highlightCat;
+    const isDim = highlightCat && ev.cat !== highlightCat;
+    return `<div class="wheel-ev ${isHL ? 'highlighted' : isDim ? 'dimmed' : ''}"
+      ${isHL ? `style="--highlight-color:${c.color};--highlight-bg:${c.light}"` : ''}>
+      <span class="wheel-ev-dot" style="background:${c.color}"></span>
+      <div>
+        <div class="wheel-ev-title">${ev.title}</div>
+        <div class="wheel-ev-date">${ev.day}</div>
+        ${ev.detail ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:3px;line-height:1.5">${ev.detail}</div>` : ''}
+        <span class="wheel-ev-tag" style="background:${c.light};color:${c.color}">${c.icon} ${c.label}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (highlightCat) {
+    setTimeout(() => {
+      const first = body.querySelector('.highlighted');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  }
+}
+
+function showWheelTip() {}
+function hideWheelTip() {}
+
+// ---- BUILD PROCESS VIEW ----
+const processes = [
+  {
+    key: 'bn',
+    title: 'BN-prosessen (Budsjettnotater)',
+    items: [
+      { date: '~20. mai', desc: 'Frist innspill BN4 2026 (justeringer)' },
+      { date: '10. juni', desc: 'D-møte: Behandling BN4 2026' },
+      { date: 'Primo juli', desc: 'Tillegg til MD-brev 2026 sendes' },
+      { date: '5. mai', desc: 'Oppstart arbeid med BN1 2027 i ledermøtet' },
+      { date: 'Ultimo juni', desc: 'Bestilling fra ØSA til BN1 2027' },
+      { date: '17. juni', desc: 'D-møte: BN0 2027' },
+      { date: '18. september', desc: 'Frist: Innspill til BN1 2027 til ØSA' },
+      { date: '18. november', desc: 'D-møte: Prioriteringsdiskusjon BN2 2027' },
+      { date: '2. desember', desc: 'D-møte: BN2 2027 behandles' },
+    ]
+  },
+  {
+    key: 'rapport',
+    title: 'Virksomhetsrapportering',
+    items: [
+      { date: 'Medio april', desc: 'Oppstartsmøte T1 og T2 2026 (ØSA)' },
+      { date: '5. mai', desc: 'Frist: Internrapport T1 til ØSA' },
+      { date: '19. mai', desc: 'Frist: Ekstern virksomhetsrapport T1 til dep' },
+      { date: '22. juni', desc: 'Etatsstyringsmøte T1: AID/BFD' },
+      { date: 'Primo september', desc: 'Frist: Internrapport T2 til ØSA' },
+      { date: '18. september', desc: 'Frist: Ekstern virksomhetsrapport T2 + gevinstbestilling' },
+      { date: '9. november', desc: 'Etatsstyringsmøte T2: AID/BFD' },
+    ]
+  },
+  {
+    key: 'prop',
+    title: 'Prop. 1 S 2027 og Tildelingsbrev',
+    items: [
+      { date: 'Ultimo mai', desc: 'Tentativ frist: Tekstlige innspill Prop. 1 S 2027' },
+      { date: 'Medio august', desc: 'Oppstartsmøte korrekturrunde Prop. 1 S' },
+      { date: 'Ultimo august', desc: 'Frist: Tekstlige innspill Prop. 1 S til ØSA' },
+      { date: 'Primo september', desc: 'Møte med AID om tidsplan Tildelingsbrev 2027' },
+      { date: 'Medio oktober', desc: 'Dep oversender utkast styringsinformasjon TB 2027' },
+      { date: '15. okt – 6. nov', desc: 'Fagmøter med AID om Tildelingsbrev 2027' },
+      { date: 'Medio november', desc: 'AID oversender utkast Tildelingsbrev 2027' },
+    ]
+  },
+  {
+    key: 'oks',
+    title: 'Økonomi',
+    items: [
+      { date: '17. april', desc: 'Frist: Innspill til rammefordeling arbeidsmarkedstiltak 2027' },
+      { date: 'Medio juni', desc: 'Tentativ frist: Første innspill tilleggsbevilgninger/omgrupperinger' },
+      { date: '18. september', desc: 'Tentativ frist: Andre innspill tilleggsbevilgninger/omgrupperinger' },
+      { date: 'Ultimo september', desc: 'Økonomi T2 til ØSA (endelig)' },
+    ]
+  },
+  {
+    key: 'mdbrev',
+    title: 'MD-brev og Styringsdokumenter',
+    items: [
+      { date: 'Primo juli', desc: 'Tillegg til MD-brev 2026 til fylkene' },
+      { date: 'Andre halvdel oktober', desc: 'Utarbeide plangrunnlag 2027 og foreløpig fordeling' },
+      { date: '3. november', desc: 'Ledermøte: Plangrunnlag 2027 og foreløpig fordeling' },
+      { date: '1. desember', desc: 'Ledermøte: Utkast foreløpig MD-brev (ekskl. driftsbudsjett)' },
+      { date: '4. desember', desc: 'Ekstra ledermøte: Driftsbudsjett til fylkene 2027' },
+      { date: '10.–11. desember', desc: 'Direktørforum Losby: Gjennomgang MD-brev' },
+      { date: '15. desember', desc: 'Foreløpig MD-brev fra Eve til Sonja' },
+      { date: '17. desember', desc: 'Utsendelse av MD-brev til fylkene' },
+    ]
+  },
+  {
+    key: 'sats',
+    title: 'Satsningsforslag og innsparingstiltak 2028',
+    items: [
+      { date: 'Medio/ultimo oktober', desc: 'Behandling av satsningsforslag i ledermøtet' },
+      { date: 'Medio/ultimo oktober', desc: 'Behandling av store satsninger i d-møtet' },
+      { date: '6. november', desc: 'Frist til dep: Konsekvensjusteringer 2028' },
+      { date: '13. november', desc: 'Frist til dep: Satsingsforslag og innsparingstiltak 2028' },
+    ]
+  },
+];
+
+function buildProcessView() {
+  const grid = document.getElementById('process-grid');
+  processes.forEach(p => {
+    const cat = CATS[p.key];
+    const card = document.createElement('div');
+    card.className = 'process-card';
+    card.innerHTML = `
+      <div class="process-card-header" style="background:${cat.color}">
+        ${cat.icon} ${p.title}
+      </div>
+      <div class="process-card-body">
+        ${p.items.map(it => `
+          <div class="process-item">
+            <span class="process-date">${it.date}</span>
+            <span class="process-desc">${it.desc}</span>
+          </div>`).join('')}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ---- TAB SWITCHING ----
+function showTab(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ---- INIT ----
+buildTimeline();
+buildWheel();
+buildProcessView();
+</script>
+</body>
+</html>
